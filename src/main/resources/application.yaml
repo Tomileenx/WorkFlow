@@ -1,0 +1,57 @@
+file:
+  upload-dir: ${user.home}/workflow-uploads
+
+server:
+  forward-headers-strategy: framework
+
+jwt:
+  secret: ${JWT_SECRET}
+
+supabase:
+  url: ${SUPABASE_URL}
+  api-key: ${SUPABASE_API_KEY}
+  bucket: workflow-files
+
+spring:
+  application:
+    name: WorkFlow
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 50MB
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/workflow_db
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_NAME}
+    password: ${MAIL_PASS}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            trust: smtp.gmail.com
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+
+

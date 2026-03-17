@@ -23,4 +23,6 @@ public interface UnitMapper {
     void updateEntityFromRequest(UnitRequest request, @MappingTarget Unit unit);
 
     UnitResponse toResponse(Unit unit);
+
+    UnitSummaryResponse toSummary(Unit unit);
 }

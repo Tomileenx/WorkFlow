@@ -21,7 +21,6 @@ public interface UserMapper {
     @Mapping(target = "accountStatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "firstLogin", ignore = true)
     @Mapping(target = "userRoles", ignore = true)
     User toEntity(RegisterRequest request);
 
@@ -30,7 +29,6 @@ public interface UserMapper {
     @Mapping(target = "designation", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "firstLogin", ignore = true)
     @Mapping(target = "userRoles", ignore = true)
     void updateEntityFromRequest(RegisterRequest request, @MappingTarget User user);
 
@@ -39,6 +37,8 @@ public interface UserMapper {
             expression = "java(mapRoles(user))"
     )
     UserResponse toResponse(User user);
+
+    UserCreationResponse toCreationResponse(User user);
 
     @Mapping(
             target = "name",

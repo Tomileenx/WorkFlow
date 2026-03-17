@@ -1,5 +1,6 @@
 package com.workflow.demo.user;
 
+import com.workflow.demo.enumFolder.AccountStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,7 +20,9 @@ public interface UserRepo extends JpaRepository<User, UUID> {
 """)
     Optional<User> findByEmailWithRoles(@Param("email") String email);
 
+    Optional<User> findByPasswordResetToken(String token);
+
     boolean existsByEmailIgnoreCase(String email);
 
-    Page<User> findByUserRoles_Role_Name(String name, Pageable pageable);
+    Page<User> findByUserRoles_Role_NameAndAccountStatus(String name, AccountStatus status, Pageable pageable);
 }

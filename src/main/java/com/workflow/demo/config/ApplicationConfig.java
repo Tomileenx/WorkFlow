@@ -76,7 +76,6 @@ public class ApplicationConfig {
                 User admin = new User();
                 admin.setEmail("admin@example.com");
                 admin.setPassword(passwordEncoder.encode(adminPassword));
-                admin.setFirstLogin(false);
                 admin.setAccountStatus(AccountStatus.ACTIVE);
                 admin.setCreatedAt(Instant.now());
 

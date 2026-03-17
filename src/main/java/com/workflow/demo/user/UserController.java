@@ -21,11 +21,14 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/workflow/admin/register/user")
-    public ResponseEntity<UserResponse> createUser(
+    public ResponseEntity<UserCreationResponse> createUser(
             @Valid @RequestBody RegisterRequest request
     ) {
         UserResponse response = userService.createUser(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        String message = "A password reset link has been sent to " + response.email();
+
+        UserCreationResponse creationResponse = new UserCreationResponse(response, message);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creationResponse);
     }
 
     @PutMapping("/workflow/admin/update/user/{userId}")
@@ -62,6 +65,17 @@ public class UserController {
         Page<UserResponse> userResponses = userService.getAllUsers(pageable);
         return ResponseEntity.ok(userResponses);
     }
+
+//    @PostMapping("workflow/admin/reset/password/user/{userId}")
+//    public ResponseEntity<String> adminResetPassword(
+//           @PathVariable UUID userId
+//    ) {
+//        userService.adminResetPassword(userId);
+//
+//        return ResponseEntity.ok(
+//                "Temporary Password sent to user's email"
+//        );
+//    }
 
 //    @PostMapping("/workflow/employee/change/temp/password")
 //    public ResponseEntity<String> changeTempPassword(

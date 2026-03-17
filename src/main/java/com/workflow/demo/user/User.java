@@ -54,7 +54,9 @@ public class User {
     @Column(nullable = false)
     private AccountStatus accountStatus;
 
-    private boolean firstLogin = true;
+    private String passwordResetToken;
+
+    private Instant passwordResetExpiry;
 
     @CreationTimestamp
     @Column(

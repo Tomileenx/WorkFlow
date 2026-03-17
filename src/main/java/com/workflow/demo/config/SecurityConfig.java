@@ -39,14 +39,13 @@ public class SecurityConfig {
                                 "/workflow/account/login",
                                 "/workflow/account/forgot/password",
                                 "/workflow/account/reset/password",
-                                "/workflow/employee/change/temp/password",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
                         .requestMatchers("/workflow/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/hms/doctor/**").authenticated()
-                        .requestMatchers("/hms/lab_tech/**").authenticated()
-                        .requestMatchers("/hms/patient/**").authenticated()
+//                        .requestMatchers("/hms/doctor/**").authenticated()
+//                        .requestMatchers("/hms/lab_tech/**").authenticated()
+//                        .requestMatchers("/hms/patient/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(

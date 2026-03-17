@@ -1,10 +1,11 @@
 package com.workflow.demo.user;
 
-import com.workflow.demo.config.PasswordUtil;
+import com.workflow.demo.config.TokenService;
 import com.workflow.demo.designation.Designation;
 import com.workflow.demo.designation.DesignationRepo;
 import com.workflow.demo.email.EmailService;
 import com.workflow.demo.enumFolder.AccountStatus;
+import com.workflow.demo.enumFolder.PasswordEmailType;
 import com.workflow.demo.exception.AlreadyExists;
 import com.workflow.demo.exception.NotFound;
 import com.workflow.demo.role.Role;
@@ -18,6 +19,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -30,6 +33,7 @@ public class UserService {
     private final RoleRepo roleRepo;
     private final DesignationRepo designationRepo;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
     private final EmailService emailService;
     private final UserMapper userMapper;
 
@@ -65,12 +69,13 @@ public class UserService {
 
         syncUserRoles(user, requestedRoles);
 
-        String tempPassword = PasswordUtil.generate(13);
-        user.setPassword(passwordEncoder.encode(tempPassword));
-
         userRepo.save(user);
 
-        emailService.sendTemporaryPassword(user.getEmail(), tempPassword);
+        String token = tokenService.generateToken(32);
+        user.setPasswordResetToken(token);
+        String resetLink = "https://app.com/workflow/account/reset/password?token=" + token;
+        user.setPasswordResetExpiry(Instant.now().plus(15, ChronoUnit.MINUTES));
+        emailService.sendPasswordResetLink(user.getEmail(), resetLink, PasswordEmailType.CREATE_PASSWORD);
 
         return userMapper.toResponse(user);
     }
@@ -113,9 +118,9 @@ public class UserService {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new NotFound(userId + " not found"));
 
-        user.getUserRoles().clear();
+        user.setAccountStatus(AccountStatus.INACTIVE);
 
-        userRepo.delete(user);
+        userRepo.save(user);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -130,10 +135,28 @@ public class UserService {
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional(readOnly = true)
     public Page<UserResponse> getAllUsers(Pageable pageable) {
-        Page<User> page = userRepo.findByUserRoles_Role_Name("EMPLOYEE", pageable);
+        Page<User> page = userRepo.findByUserRoles_Role_NameAndAccountStatus(
+                "EMPLOYEE",
+                AccountStatus.ACTIVE,
+                pageable
+        );
 
         return page.map(userMapper::toResponse);
     }
+
+//    @PreAuthorize("hasRole('ADMIN')")
+//    @Transactional
+//    public void adminResetPassword(UUID userId) {
+//        User user = userRepo.findById(userId)
+//                .orElseThrow(() -> new NotFound(userId + " not found"));
+//
+//        String tempPassword = PasswordUtil.generate(13);
+//        user.setPassword(passwordEncoder.encode(tempPassword));
+//
+//        userRepo.save(user);
+//
+//        emailService.sendTemporaryPassword(user.getEmail(), tempPassword);
+//    }
 
     private Set<Role> validateAndFetchRoles(Set<UUID> roleIds) {
         if (roleIds == null || roleIds.isEmpty()) {

@@ -38,6 +38,32 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    @ExceptionHandler(Unauthorized.class)
+    public ResponseEntity<ErrorResponse> handleUnauthorized(
+            Unauthorized ex
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        "UNAUTHORIZED",
+                        Instant.now()
+                ));
+    }
+
+    @ExceptionHandler(BadRequest.class)
+    public ResponseEntity<ErrorResponse> handleBadRequest(
+            BadRequest ex
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        "BAD_REQUEST",
+                        Instant.now()
+                ));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgument(
             MethodArgumentNotValidException ex

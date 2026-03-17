@@ -1,8 +1,15 @@
 package com.workflow.demo.auth;
 
-public record AuthResponse(
-        String token,
+import com.workflow.demo.department.UserSummaryResponse;
+import lombok.Builder;
 
+import java.util.UUID;
+
+@Builder
+public record AuthResponse(
+        UserSummaryResponse user,
+        boolean firstLogin,
+        String token,
         String message
 ) {
 }

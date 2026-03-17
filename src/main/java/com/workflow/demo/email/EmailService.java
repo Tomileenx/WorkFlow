@@ -1,6 +1,7 @@
 package com.workflow.demo.email;
 
 import com.workflow.demo.config.BrevoProperties;
+import com.workflow.demo.enumFolder.PasswordEmailType;
 import lombok.AllArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.mail.SimpleMailMessage;
@@ -17,23 +18,34 @@ import java.util.Objects;
 public class EmailService {
     private final JavaMailSender javaMailSender;
 
-    public void sendPasswordResetToken(String to, String subject, String body) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(to);
-        message.setSubject(subject);
-        message.setText(body);
-        javaMailSender.send(message);
-    }
+//    public void sendPasswordResetToken(String to, String subject, String body) {
+//        SimpleMailMessage message = new SimpleMailMessage();
+//        message.setTo(to);
+//        message.setSubject(subject);
+//        message.setText(body);
+//        javaMailSender.send(message);
+//    }
 
-    public void sendTemporaryPassword(String toEmail, String tempPassword) {
+    public void sendPasswordResetLink(String toEmail, String requestLink, PasswordEmailType type) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
-        message.setSubject("Your Temporary Password");
-        message.setText(
-                "Your Temporary Password is: "
-                        + tempPassword +
-                        "\nPlease change it after logging in"
-        );
+
+        if (type == PasswordEmailType.CREATE_PASSWORD) {
+            message.setSubject("Create your password");
+
+            message.setText(
+                    "Click the link below to create your password:\n\n"
+                            + requestLink
+            );
+        } else {
+            message.setSubject("Reset your password");
+
+            message.setText(
+                    "Click the link below to reset your password:\n\n"
+                            + requestLink
+            );
+        }
+
         javaMailSender.send(message);
     }
 

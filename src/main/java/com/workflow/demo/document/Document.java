@@ -31,10 +31,10 @@ public class Document {
     private String originalFileName;
 
     @Column(nullable = false)
-    private String storedFileName;
+    private String filePath;
 
     @Column(nullable = false)
-    private String fileUrl;
+    private String bucket;
 
     private String contentType;
 

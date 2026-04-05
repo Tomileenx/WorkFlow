@@ -43,8 +43,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**"
                         ).permitAll()
                         .requestMatchers("/workflow/admin/**").hasRole("ADMIN")
-//                        .requestMatchers("/hms/doctor/**").authenticated()
-//                        .requestMatchers("/hms/lab_tech/**").authenticated()
+                        .requestMatchers("/workflow/hr/**").authenticated()
+                        .requestMatchers("/workflow/employee/**").authenticated()
 //                        .requestMatchers("/hms/patient/**").authenticated()
                         .anyRequest().authenticated()
                 )

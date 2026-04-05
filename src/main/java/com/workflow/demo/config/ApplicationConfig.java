@@ -50,7 +50,7 @@ public class ApplicationConfig {
         return args -> {
             Map<String, String> roles = Map.of(
                     "ADMIN", "System administrator with full access",
-                    "HUMAN RESOURCE", "Human resources personnel",
+                    "HUMAN_RESOURCE", "Human resources personnel",
                     "EMPLOYEE", "Regular employee with limited access",
                     "CANDIDATE", "Job applicant with onboarding access",
                     "HOD", "Head of departments"

@@ -44,9 +44,9 @@ public class MemoService {
         memo.setDepartment(department);
         memo.setStatus(MemoStatus.DRAFT);
 
-        fileUploads(memo, files, request.documents());
-
         Memo savedMemo = memoRepo.save(memo);
+
+        fileUploads(memo, files, request.documents());
 
         return memoMapper.toResponse(savedMemo);
     }
@@ -63,6 +63,10 @@ public class MemoService {
         Memo memo = memoRepo.findById(memoId)
                 .orElseThrow(() -> new NotFound(memoId + "not found"));
 
+        if (memo.getStatus() != MemoStatus.DRAFT && memo.getStatus() != MemoStatus.REJECTED) {
+            throw new IllegalArgumentException("Only draft or rejected memos can be edited");
+        }
+
         Department department = departmentRepo.findById(request.departmentId())
                 .orElseThrow(() -> new NotFound(request.departmentId() + " not found"));
 
@@ -70,16 +74,12 @@ public class MemoService {
         memo.setDepartment(department);
         memo.setStatus(MemoStatus.DRAFT);
 
-        if (memo.getStatus() != MemoStatus.DRAFT && memo.getStatus() != MemoStatus.REJECTED) {
-            throw new IllegalArgumentException("Only draft or rejected memos can be edited");
-        }
-
         if (request.removeDocumentIds() != null) {
             if (request.removeDocumentIds().isEmpty()) {
                 List<Document> allDocs = new ArrayList<>(memo.getDocuments());
 
                 for (Document document : allDocs) {
-                    fileStorageService.delete(document.getStoredFileName());
+                    fileStorageService.delete(document.getBucket(), document.getFilePath());
 
                     memo.getDocuments().remove(document);
                 }
@@ -88,7 +88,7 @@ public class MemoService {
                     Document document = documentRepo.findById(documentId)
                             .orElseThrow(() -> new NotFound(documentId + " not found"));
 
-                    fileStorageService.delete(document.getStoredFileName());
+                    fileStorageService.delete(document.getBucket(), document.getFilePath());
 
                     memo.getDocuments().remove(document);
                 }
@@ -147,7 +147,7 @@ public class MemoService {
             List<Document> documents = new ArrayList<>(memo.getDocuments());
 
             for (Document doc :documents) {
-                fileStorageService.delete(doc.getStoredFileName());
+                fileStorageService.delete(doc.getBucket(), doc.getFilePath());
 
                 memo.getDocuments().remove(doc);
             }
@@ -191,20 +191,40 @@ public class MemoService {
                 );
             }
 
-            String originalFileName = file.getOriginalFilename();
+            String fileName = file.getOriginalFilename();
+            String contentType = file.getContentType();
 
-            if (originalFileName == null || !originalFileName.contains(".")) {
-                throw new IllegalArgumentException("Invalid file name");
+            boolean isPdfMine = "application/pdf".equals(contentType);
+            boolean isPdfExtension = fileName != null
+                    && fileName.toLowerCase().endsWith(".pdf");
+
+            if (!isPdfMine || !isPdfExtension) {
+                throw new IllegalArgumentException("Only PDF files are allowed");
             }
 
-            String storedFileName = fileStorageService.upload(file);
+
+            String originalFileName = Optional.ofNullable(file.getOriginalFilename())
+                    .orElse("unknown");
+            String bucket = "workflow-files";
+
+            int dotIndex = originalFileName.lastIndexOf(".");
+            String documentName = (dotIndex > 0)
+                    ? originalFileName.substring(0, dotIndex)
+                    : originalFileName;
+
+            String safeName = documentName.replaceAll("\\s+", "_");
+
+            String path = "memos/" + memo.getId() + "/" + safeName + ".pdf";
+            String storedPath = fileStorageService.upload(file, bucket, path);
 
             Document document = documentMapper.toEntity(docRequest);
             document.setOriginalFileName(originalFileName);
-            document.setStoredFileName(storedFileName);
-            document.setFileUrl(storedFileName);
+            document.setFilePath(storedPath);
+            document.setBucket(bucket);
             document.setSize(file.getSize());
             document.setContentType(file.getContentType());
+
+            documentRepo.save(document);
 
             memo.addDocument(document);
         }

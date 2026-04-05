@@ -23,7 +23,7 @@ public class UnitService {
     private final DepartmentRepo departmentRepo;
     private final UserRepo userRepo;
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public UnitResponse createUnit(UnitRequest request) {
         if (unitRepo.existsByNameIgnoreCase(request.name())) {
@@ -45,7 +45,7 @@ public class UnitService {
         return unitMapper.toResponse(unit);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public UnitResponse updateUnit(UUID unitId, UnitRequest request) {
         Unit unit = unitRepo.findById(unitId)
@@ -64,7 +64,7 @@ public class UnitService {
         return unitMapper.toResponse(unit);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional(readOnly = true)
     public UnitResponse getUnit(UUID unitId) {
         Unit unit = unitRepo.findById(unitId)
@@ -73,7 +73,7 @@ public class UnitService {
         return unitMapper.toResponse(unit);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional(readOnly = true)
     public Page<UnitResponse> getAllUnits(Pageable pageable) {
         Page<Unit> page = unitRepo.findAll(pageable);
@@ -81,7 +81,7 @@ public class UnitService {
         return page.map(unitMapper::toResponse);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public void deleteUnit(UUID unitId) {
         Unit unit = unitRepo.findById(unitId)

@@ -20,7 +20,7 @@ public class DesignationService {
     private final DesignationMapper designationMapper;
     private final DepartmentRepo departmentRepo;
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public DesignationResponse createDesignation(DesignationRequest request) {
         if (designationRepo.existsByNameIgnoreCase(request.name())) {
@@ -39,7 +39,7 @@ public class DesignationService {
         return designationMapper.toResponse(designation);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public DesignationResponse updateDesignation(UUID designId, DesignationRequest request) {
         Designation designation = designationRepo.findById(designId)
@@ -62,7 +62,7 @@ public class DesignationService {
         return designationMapper.toResponse(designation);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public void deleteDesignation(UUID designId) {
         Designation design = designationRepo.findById(designId)
@@ -71,7 +71,7 @@ public class DesignationService {
         designationRepo.delete(design);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public DesignationResponse getDesignation(UUID designId) {
         Designation design = designationRepo.findById(designId)
@@ -80,7 +80,7 @@ public class DesignationService {
         return designationMapper.toResponse(design);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional(readOnly = true)
     public Page<DesignationResponse> getAllDesignations(Pageable pageable) {
         Page<Designation> page = designationRepo.findAll(pageable);

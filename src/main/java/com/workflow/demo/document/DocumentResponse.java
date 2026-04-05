@@ -6,8 +6,8 @@ public record DocumentResponse(
         UUID id,
         String name,
         String description,
-        String fileUrl,
-        String originalFileName,
-        String storedFileName
+        String filePath,
+        String bucket,
+        String originalFileName
 ) {
 }

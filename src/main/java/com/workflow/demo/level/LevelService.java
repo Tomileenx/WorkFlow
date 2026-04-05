@@ -19,7 +19,7 @@ public class LevelService {
     private final LevelRepo levelRepo;
     private final LevelMapper levelMapper;
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public LevelResponse createLevel(LevelRequest request) {
         if (levelRepo.existsByLevel(request.level())) {
@@ -34,7 +34,7 @@ public class LevelService {
         return levelMapper.toResponse(level);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public LevelResponse updateLevel(UUID levelId, LevelRequest request) {
         Level level = levelRepo.findById(levelId)
@@ -51,7 +51,7 @@ public class LevelService {
         return levelMapper.toResponse(level);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public void deleteLevel(UUID levelId) {
         Level level = levelRepo.findById(levelId)
@@ -60,7 +60,7 @@ public class LevelService {
         levelRepo.delete(level);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional(readOnly = true)
     public LevelResponse getLevel(UUID levelId) {
         Level level = levelRepo.findById(levelId)
@@ -69,7 +69,7 @@ public class LevelService {
         return levelMapper.toResponse(level);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional(readOnly = true)
     public Page<LevelResponse> getAllLevel(Pageable pageable) {
         Page<Level> page = levelRepo.findAll(pageable);

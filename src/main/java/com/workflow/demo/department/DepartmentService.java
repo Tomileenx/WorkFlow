@@ -22,7 +22,7 @@ public class DepartmentService {
     private final UserRepo userRepo;
     private final DepartmentMapper departmentMapper;
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public DepartmentResponse createDepartment(DepartmentRequest request) {
         if (departmentRepo.existsByNameIgnoreCase(request.name())) {
@@ -41,7 +41,7 @@ public class DepartmentService {
         return departmentMapper.toResponse(dept);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public DepartmentResponse updateDepartment(UUID deptId, DepartmentRequest request) {
         Department dept = departmentRepo.findById(deptId)
@@ -62,7 +62,7 @@ public class DepartmentService {
         return departmentMapper.toResponse(dept);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional
     public void deleteDepartment(UUID deptId) {
         Department dept = departmentRepo.findById(deptId)
@@ -71,7 +71,7 @@ public class DepartmentService {
         departmentRepo.delete(dept);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional(readOnly = true)
     public DepartmentResponse getDepartment(UUID deptId) {
         Department dept = departmentRepo.findById(deptId)
@@ -80,7 +80,7 @@ public class DepartmentService {
         return departmentMapper.toResponse(dept);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'HUMAN_RESOURCE')")
     @Transactional(readOnly = true)
     public Page<DepartmentResponse> getAllDepartments(Pageable pageable) {
         Page<Department> page = departmentRepo.findAll(pageable);

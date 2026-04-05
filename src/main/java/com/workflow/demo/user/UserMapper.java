@@ -19,6 +19,8 @@ public interface UserMapper {
     @Mapping(target = "password", ignore = true)
     @Mapping(target = "designation", ignore = true)
     @Mapping(target = "accountStatus", ignore = true)
+    @Mapping(target = "passwordResetToken", ignore = true)
+    @Mapping(target = "passwordResetExpiry", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "userRoles", ignore = true)
@@ -27,6 +29,8 @@ public interface UserMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "password", ignore = true)
     @Mapping(target = "designation", ignore = true)
+    @Mapping(target = "passwordResetToken", ignore = true)
+    @Mapping(target = "passwordResetExpiry", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "userRoles", ignore = true)
@@ -38,6 +42,9 @@ public interface UserMapper {
     )
     UserResponse toResponse(User user);
 
+
+    @Mapping(target = "userResponse", source = "user")
+    @Mapping(target = "message", expression = "java(\"User created successfully\")")
     UserCreationResponse toCreationResponse(User user);
 
     @Mapping(
